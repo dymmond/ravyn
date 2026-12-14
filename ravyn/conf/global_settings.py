@@ -640,7 +640,7 @@ class RavynSettings(CacheBackendSettings):
             This is used as the default if no [OpenAPIConfig](https://ravyn.dev/configurations/openapi/config/) is provided.
             """
         ),
-    ] = "https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"
+    ] = "https://cdn.jsdelivr.net/npm/redoc@2.5.4/bundles/redoc.standalone.js"
     redoc_favicon_url: Annotated[
         str,
         Doc(

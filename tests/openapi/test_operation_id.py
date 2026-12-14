@@ -46,8 +46,6 @@ def test_openapi_schema_operation_ids_when_same_handler_is_used(test_client_fact
                             "in": "path",
                             "required": False,
                             "deprecated": False,
-                            "allowEmptyValue": False,
-                            "allowReserved": False,
                             "schema": {
                                 "anyOf": [{"type": "string"}, {"type": "null"}],
                                 "title": "Id",
@@ -79,8 +77,6 @@ def test_openapi_schema_operation_ids_when_same_handler_is_used(test_client_fact
                             "in": "path",
                             "required": False,
                             "deprecated": False,
-                            "allowEmptyValue": False,
-                            "allowReserved": False,
                             "schema": {
                                 "anyOf": [{"type": "string"}, {"type": "null"}],
                                 "title": "Id",
