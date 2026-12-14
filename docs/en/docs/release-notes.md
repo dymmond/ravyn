@@ -1,5 +1,12 @@
 # Release Notes
 
+## Unreleased
+
+### Fixed
+
+- The default ReDoc bundle is pinned to a stable release (`redoc@2.5.4`) instead of the `redoc@next` pre-release tag.
+- OpenAPI parameters only include `allowEmptyValue` and `allowReserved` for `query` parameters, as the specification requires, so path, header and cookie parameters no longer break strict validation.
+
 ## 0.4.3
 
 ### Security
