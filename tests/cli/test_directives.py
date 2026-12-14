@@ -52,3 +52,10 @@ def test_list_directives_with_flag(cli_tmp_dir: Path, safe_run_cmd):
         assert directive in str(o)
 
     assert "createsuperuser" in str(o)
+
+
+def test_directives_do_not_emit_click_deprecation_warnings(cli_tmp_dir: Path, safe_run_cmd):
+    process = safe_run_cmd(shlex.split("python -W default -m ravyn directives"))
+
+    assert process.returncode == 0
+    assert "protected_args" not in process.stderr

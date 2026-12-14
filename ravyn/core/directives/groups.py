@@ -2,6 +2,7 @@ import inspect
 import os
 import sys
 import typing
+import warnings
 from functools import wraps
 from typing import Any, Callable, TypeVar
 
@@ -63,7 +64,12 @@ class DirectiveGroup(SayerGroup):
         Exports any RAVYN_SETTINGS_MODULE to the environment if --settings is passed and exists
         as one of the params of any subcommand.
         """
-        args = [*ctx.protected_args, *ctx.args]
+        with warnings.catch_warnings():
+            # `protected_args` is deprecated since Click 8.2 but it is still required to split
+            # the sub command name from the remaining arguments in the supported versions.
+            warnings.simplefilter("ignore", DeprecationWarning)
+            protected_args = list(ctx.protected_args)
+        args = [*protected_args, *ctx.args]
         cmd_name, cmd, args = self.resolve_command(ctx, args)
         sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
 
