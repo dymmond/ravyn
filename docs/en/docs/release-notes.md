@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Running directives no longer emits Click's `protected_args` deprecation warning.
 - OpenAPI now documents return annotations such as `list[Model]`, `Sequence[Model]` and `dict[str, list[Model]]` as proper array/object schemas instead of `{"type": "string"}`, and nested model definitions are placed in `components/schemas` instead of `#/$defs`.
 
 ## 0.4.3
