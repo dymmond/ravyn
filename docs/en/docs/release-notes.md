@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A body parameter built from the wrong request shape now returns an error that explains that a single body parameter not named `data` or `payload` must be wrapped by its name. The behaviour is documented in the request data page.
 - OpenAPI now documents return annotations such as `list[Model]`, `Sequence[Model]` and `dict[str, list[Model]]` as proper array/object schemas instead of `{"type": "string"}`, and nested model definitions are placed in `components/schemas` instead of `#/$defs`.
 
 ## 0.4.3
