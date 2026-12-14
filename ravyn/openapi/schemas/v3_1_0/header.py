@@ -26,8 +26,8 @@ class Header(Parameter):
             ]
         },
     )
-    name: str = Field(default="")
-    param_in: str = Field(default="header", alias="in")
+    name: str = Field(default="", json_schema_extra={"const": ""})
+    param_in: str = Field(default="header", alias="in", json_schema_extra={"const": "header"})
 
     @model_validator(mode="after")
     def _validate_header_object(self) -> "Header":

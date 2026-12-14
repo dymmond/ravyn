@@ -80,9 +80,9 @@ class OAuthFlow(OpenOAuthFlow):
     scopes: Optional[dict[str, str]] = {}
 
     @model_validator(mode="after")
-    def _default_scopes(self) -> "OAuthFlow":
+    def _require_scopes(self) -> "OAuthFlow":
         if self.scopes is None:
-            self.scopes = {}
+            raise ValueError("`scopes` must be a map, it cannot be None.")
         return self
 
 
