@@ -1,6 +1,6 @@
 from typing import Any, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
 
 from .example import Example
 from .media_type import MediaType
@@ -186,3 +186,17 @@ class Parameter(BaseModel):
             ]
         },
     )
+
+    @model_serializer(mode="wrap")
+    def _serialize_query_only_keywords(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        """
+        `allowEmptyValue` and `allowReserved` are only valid for `query` parameters,
+        so they are left out for any other location to keep the document valid.
+        """
+        data: dict[str, Any] = handler(self)
+        if self.param_in != "query":
+            data.pop("allowEmptyValue", None)
+            data.pop("allowReserved", None)
+        return data
