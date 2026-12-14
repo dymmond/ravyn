@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from inspect import isclass
-from typing import Any, Generic, TypeVar, get_args
+from typing import Any, Generic, TypeVar, get_args, get_origin
 
 import msgspec
 from lilya._internal._encoders import json_encoder as json_encoder  # noqa
@@ -13,7 +13,7 @@ from lilya.encoders import (
     register_encoder as register_encoder,  # noqa
 )
 from msgspec import Struct
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 from pydantic_core import PydanticSerializationError
 
 from ravyn.exceptions import ImproperlyConfigured
@@ -192,6 +192,10 @@ class PydanticEncoder(Encoder):
         """
         if isinstance(value, BaseModel) or is_class_and_subclass(value, BaseModel):
             return value
+        if get_origin(annotation) is not None:
+            # Parameterized generics (`dict[int, Model]`, `list[Model]`, ...) cannot be
+            # instantiated from keyword arguments, they are validated instead.
+            return TypeAdapter(annotation).validate_python(value)
         return annotation(**value)
 
 

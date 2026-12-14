@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Injected dependencies annotated with parameterized generics, such as `dict[int, User]` or `list[User]`, no longer fail with `keywords must be strings`; they are validated with Pydantic. `Injects()` is also typed so static checkers accept it as a default for any annotation.
 - The default ReDoc bundle is pinned to a stable release (`redoc@2.5.4`) instead of the `redoc@next` pre-release tag.
 - OpenAPI parameters only include `allowEmptyValue` and `allowReserved` for `query` parameters, as the specification requires, so path, header and cookie parameters no longer break strict validation.
 - OpenAPI now documents return annotations such as `list[Model]`, `Sequence[Model]` and `dict[str, list[Model]]` as proper array/object schemas instead of `{"type": "string"}`, and nested model definitions are placed in `components/schemas` instead of `#/$defs`.
