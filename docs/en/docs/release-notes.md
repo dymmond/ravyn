@@ -5,6 +5,7 @@
 ### Fixed
 
 - Running directives no longer emits Click's `protected_args` deprecation warning.
+- A body parameter built from the wrong request shape now returns an error that explains that a single body parameter not named `data` or `payload` must be wrapped by its name. The behaviour is documented in the request data page.
 - Injected dependencies annotated with parameterized generics, such as `dict[int, User]` or `list[User]`, no longer fail with `keywords must be strings`; they are validated with Pydantic. `Injects()` is also typed so static checkers accept it as a default for any annotation.
 - The default ReDoc bundle is pinned to a stable release (`redoc@2.5.4`) instead of the `redoc@next` pre-release tag.
 - OpenAPI parameters only include `allowEmptyValue` and `allowReserved` for `query` parameters, as the specification requires, so path, header and cookie parameters no longer break strict validation.

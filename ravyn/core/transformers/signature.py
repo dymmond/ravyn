@@ -217,7 +217,16 @@ class SignatureModel(ArbitraryBaseModel):
                     kwargs[key] = await async_resolve_dependencies(value.dependency)
                     continue
 
-                kwargs[key] = encode_value(encoder, annotation, value)
+                try:
+                    kwargs[key] = encode_value(encoder, annotation, value)
+                except TypeError as exc:
+                    type_name = getattr(annotation, "__name__", str(annotation))
+                    raise TypeError(
+                        f"Could not build the parameter `{key}` of type `{type_name}` from the "
+                        f"request data ({exc}). A single body parameter that is not named `data` "
+                        f"or `payload` expects the body to be wrapped by its name, "
+                        f'for example `{{"{key}": {{...}}}}`.'
+                    ) from exc
 
         return kwargs
 
