@@ -202,7 +202,7 @@ class OpenAPIConfig(BaseModel):
             String default URL where the ReDoc Javascript is located
             and used within OpenAPI documentation,
 
-            Example: `https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js`.
+            Example: `https://cdn.jsdelivr.net/npm/redoc@2.5.4/bundles/redoc.standalone.js`.
             """
         ),
     ] = None
