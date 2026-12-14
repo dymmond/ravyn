@@ -16,6 +16,7 @@ from ravyn.utils.enums import EncodingType
 from ravyn.utils.helpers import is_class_and_subclass, is_union
 
 if TYPE_CHECKING:
+    from ravyn.core.transformers.signature import SignatureModel
     from ravyn.routing.router import HTTPHandler, WebhookHandler
 
 T = TypeVar("T")
@@ -213,7 +214,9 @@ def handle_upload_files(data: Any, body: Body) -> Body:
     return data_field
 
 
-def _get_signature_model(handler: Any) -> Any:
+def _get_signature_model(
+    handler: Union["HTTPHandler", "WebhookHandler"],
+) -> type["SignatureModel"]:
     """
     Returns the signature model of the handler, failing explicitly when it was not created.
     """

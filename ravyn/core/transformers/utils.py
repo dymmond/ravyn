@@ -223,9 +223,10 @@ async def get_request_params(
     extracted: dict[str, Any] = {}
 
     def get_all(field_name: str) -> Any:
-        """Returns every value for `field_name`, as `QueryParam.getall` does."""
-        if isinstance(params, QueryParam):
-            return params.getall(field_name, None)
+        """Returns every value for `field_name` using `getall` (query params, headers) when available."""
+        getall = getattr(params, "getall", None)
+        if callable(getall):
+            return getall(field_name, None)
         value = params.get(field_name)
         if value is None:
             return None

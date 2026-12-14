@@ -14,7 +14,7 @@ class Parameter(BaseModel):
     A unique parameter is defined by a combination of a [name](https://spec.openapis.org/oas/v3.1.0#parameterName) and [location](https://spec.openapis.org/oas/v3.1.0#parameterIn).
     """
 
-    name: str = Field(frozen=True)
+    name: str
     """
     **REQUIRED**. The name of the parameter.
     Parameter names are *case sensitive*.
@@ -27,7 +27,7 @@ class Parameter(BaseModel):
     - For all other cases, the `name` corresponds to the parameter name used by the [in](https://spec.openapis.org/oas/v3.1.0#parameterIn) property.
     """
 
-    param_in: str = Field(alias="in", frozen=True)
+    param_in: str = Field(alias="in")
     """
     **REQUIRED**. The location of the parameter. Possible values are `"query"`, `"header"`, `"path"` or `"cookie"`.
     """

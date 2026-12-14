@@ -1,5 +1,4 @@
-from pydantic import ConfigDict, Field
-from typing_extensions import Literal
+from pydantic import ConfigDict, Field, model_validator
 
 from .parameter import Parameter
 
@@ -27,5 +26,13 @@ class Header(Parameter):
             ]
         },
     )
-    name: Literal[""] = Field(default="")
-    param_in: Literal["header"] = Field(default="header", alias="in")
+    name: str = Field(default="")
+    param_in: str = Field(default="header", alias="in")
+
+    @model_validator(mode="after")
+    def _validate_header_object(self) -> "Header":
+        if self.name != "":
+            raise ValueError("`name` must not be specified for a Header object.")
+        if self.param_in != "header":
+            raise ValueError("`in` must be `header` for a Header object.")
+        return self

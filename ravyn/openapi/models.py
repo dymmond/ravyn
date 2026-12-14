@@ -1,6 +1,6 @@
 from typing import Any, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field, model_validator
 from typing_extensions import Literal
 
 from ravyn.openapi.enums import APIKeyIn, SecuritySchemeType
@@ -42,7 +42,13 @@ class APIKey(SecurityScheme):
         alias="type",
     )
     param_in: APIKeyIn = Field(alias="in")
-    name: str
+    name: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _require_name(self) -> "APIKey":
+        if self.name is None:
+            raise ValueError("`name` is required for `apiKey` security schemes.")
+        return self
 
 
 class HTTPBase(SecurityScheme):
@@ -50,30 +56,60 @@ class HTTPBase(SecurityScheme):
         default=SecuritySchemeType.http.value,
         alias="type",
     )
-    scheme: str = Field(frozen=True)
+    scheme: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _require_scheme(self) -> "HTTPBase":
+        if self.scheme is None:
+            raise ValueError("`scheme` is required for `http` security schemes.")
+        return self
 
 
 class HTTPBearer(HTTPBase):
-    scheme: Literal["bearer"] = "bearer"
+    scheme: Optional[str] = "bearer"
     bearerFormat: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_bearer_scheme(self) -> "HTTPBearer":
+        if self.scheme != "bearer":
+            raise ValueError("`scheme` must be `bearer` for `HTTPBearer`.")
+        return self
 
 
 class OAuthFlow(OpenOAuthFlow):
-    scopes: dict[str, str] = {}
+    scopes: Optional[dict[str, str]] = {}
+
+    @model_validator(mode="after")
+    def _default_scopes(self) -> "OAuthFlow":
+        if self.scopes is None:
+            self.scopes = {}
+        return self
 
 
 class OAuth2(SecurityScheme):
     type: Literal["apiKey", "http", "mutualTLS", "oauth2", "openIdConnect"] = Field(
         default=SecuritySchemeType.oauth2.value, alias="type"
     )
-    flows: OAuthFlows
+    flows: Optional[OAuthFlows] = None
+
+    @model_validator(mode="after")
+    def _require_flows(self) -> "OAuth2":
+        if self.flows is None:
+            raise ValueError("`flows` is required for `oauth2` security schemes.")
+        return self
 
 
 class OpenIdConnect(SecurityScheme):
     type: Literal["apiKey", "http", "mutualTLS", "oauth2", "openIdConnect"] = Field(
         default=SecuritySchemeType.openIdConnect.value, alias="type"
     )
-    openIdConnectUrl: str
+    openIdConnectUrl: Optional[Union[AnyUrl, str]] = None
+
+    @model_validator(mode="after")
+    def _require_url(self) -> "OpenIdConnect":
+        if self.openIdConnectUrl is None:
+            raise ValueError("`openIdConnectUrl` is required for `openIdConnect` schemes.")
+        return self
 
 
 class SecurityBase(BaseModel):

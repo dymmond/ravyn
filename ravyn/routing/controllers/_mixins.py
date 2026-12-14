@@ -90,9 +90,9 @@ class MethodMixin:
                 raise ImproperlyConfigured(
                     f"{cls.__name__} only allows functions with the name(s) `{error_message}` to be implemented, got `{name.lower()}` instead."
                 )
-            elif name.lower() != (method_type := (method.__type__ or "").lower()):
+            elif name.lower() != (method.__type__ or "").lower():
                 raise ImproperlyConfigured(
-                    f"The function '{name.lower()}' must implement the '{name.lower()}()' handler, got '{method_type}()' instead."
+                    f"The function '{name.lower()}' must implement the '{name.lower()}()' handler, got '{(method.__type__ or 'no').lower()}()' instead."
                 )
         return True
 

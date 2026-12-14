@@ -1066,7 +1066,7 @@ class BaseRouter(Dispatcher, LilyaRouter):
                 self.create_signature_models(_route)
 
         if isinstance(route, (Gateway, WebhookGateway)):
-            route_handler: Any = route.handler
+            route_handler = cast("HTTPHandler", route.handler)
             if not route_handler.parent:  # pragma: no cover
                 route_handler.parent = route
 
@@ -1076,7 +1076,7 @@ class BaseRouter(Dispatcher, LilyaRouter):
                 route_handler.create_signature_model()
 
         if isinstance(route, WebSocketGateway):
-            ws_handler: Any = route.handler
+            ws_handler = cast("WebSocketHandler", route.handler)
             ws_handler.create_signature_model(is_websocket=True)
 
     def validate_root_route_parent(
@@ -2373,7 +2373,7 @@ class Router(RoutingMethodsMixin, BaseRouter):  # type: ignore[misc]
         ```
         """
         routes = []
-        controller: Any = value.handler
+        controller = cast("BaseController", value.handler)
         if not controller.parent:  # pragma: no cover
             controller(parent=self)
 
@@ -3160,7 +3160,7 @@ class HTTPHandler(Dispatcher, OpenAPIFieldInfoMixin, LilyaPath):
             )
         else:
             if self.parent and self.parent.permissions:
-                parent_permissions: Any = self.parent.permissions
+                parent_permissions = cast("dict[Any, Any]", self.parent.permissions)
                 if not self.permissions:
                     self.permissions.update(parent_permissions)
                 else:
@@ -3673,7 +3673,7 @@ class WebSocketHandler(Dispatcher, LilyaWebSocketPath):
             )
         else:
             if self.parent and self.parent.permissions:
-                parent_permissions: Any = self.parent.permissions
+                parent_permissions = cast("dict[Any, Any]", self.parent.permissions)
                 parent_perms = parent_permissions.copy()
             else:
                 parent_perms = {}

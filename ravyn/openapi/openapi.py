@@ -376,7 +376,7 @@ def get_openapi_operation_request_body(
     extra: dict[str, Any] = cast("dict[str, Any]", data_field.json_schema_extra)
 
     # Determine the media type from the field's extra schema
-    request_media_type: str = extra["media_type"].value
+    request_media_type: str = str(extra["media_type"])
     required: bool = field_info.is_required()
 
     request_data_oai: dict[str, Any] = {}

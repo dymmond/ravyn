@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, Any, Type, Union
 
 from lilya import status
 from lilya.responses import RedirectResponse  # noqa
+from pydantic import field_validator
 from typing_extensions import Annotated, Doc
 
 from ravyn.core.datastructures.base import ResponseContainer  # noqa
@@ -34,6 +35,14 @@ class Redirect(ResponseContainer[RedirectResponse]):
             """
         ),
     ] = status.HTTP_307_TEMPORARY_REDIRECT
+
+    @field_validator("status_code")
+    @classmethod
+    def validate_status_code(cls, value: Union[int, None]) -> int:
+        """A redirect must always carry an explicit status code."""
+        if value is None:
+            raise ValueError("The `status_code` of a `Redirect` cannot be None.")
+        return value
 
     def to_response(
         self,
