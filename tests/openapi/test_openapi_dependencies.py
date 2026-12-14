@@ -66,10 +66,29 @@ def test_generic_model_injection() -> None:
                         "responses": {
                             "200": {
                                 "description": "Successful response",
-                                "content": {"application/json": {"schema": {"type": "string"}}},
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "anyOf": [
+                                                {"$ref": "#/components/schemas/Item"},
+                                                {"type": "null"},
+                                            ]
+                                        }
+                                    }
+                                },
                             }
                         },
                         "deprecated": False,
+                    }
+                }
+            },
+            "components": {
+                "schemas": {
+                    "Item": {
+                        "properties": {"name": {"type": "string", "title": "Name"}},
+                        "type": "object",
+                        "required": ["name"],
+                        "title": "Item",
                     }
                 }
             },
