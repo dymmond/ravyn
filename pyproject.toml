@@ -334,7 +334,7 @@ exclude = [
 error-on-warning = true
 
 [tool.ty.rules]
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
 invalid-parameter-default = "ignore"
 invalid-argument-type = "ignore"
 unused-type-ignore-comment = "ignore"
@@ -342,8 +342,12 @@ invalid-assignment = "ignore"
 unsupported-operator = "ignore"
 not-iterable = "ignore"
 possibly-missing-attribute = "ignore"
-invalid-method-override = "ignore"
-call-non-callable = "ignore"
+incompatible-method-override = "ignore"
+not-callable = "ignore"
+missing-union-attribute = "ignore"
+incompatible-attribute-override = "ignore"
+incompatible-mutable-override = "ignore"
+lost-keyword-for-regular-parameter = "ignore"
 
 [[tool.ty.overrides]]
 include = [
