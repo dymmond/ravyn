@@ -138,6 +138,11 @@ class Injects(FieldInfo):  # type: ignore[misc]
     ```
     """
 
+    def __new__(cls, *args: Any, **kwargs: Any) -> Any:
+        # Declared as returning `Any` so type checkers accept `param: dict[int, User] = Injects()`,
+        # the same way `pydantic.Field()` does.
+        return super().__new__(cls)
+
     def __init__(
         self,
         default: Any = Undefined,

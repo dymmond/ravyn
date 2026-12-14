@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Injected dependencies annotated with parameterized generics, such as `dict[int, User]` or `list[User]`, no longer fail with `keywords must be strings`; they are validated with Pydantic. `Injects()` is also typed so static checkers accept it as a default for any annotation.
 - Preserve async execution for generator-based coroutine test functions wrapped by `override_settings`, including partials and callable instances.
 
 ## 0.4.2
