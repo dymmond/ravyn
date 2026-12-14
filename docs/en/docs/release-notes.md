@@ -22,7 +22,6 @@
 
 ### Fixed
 
-- A body parameter built from the wrong request shape now returns an error that explains that a single body parameter not named `data` or `payload` must be wrapped by its name. The behaviour is documented in the request data page.
 - Preserve async execution for generator-based coroutine test functions wrapped by `override_settings`, including partials and callable instances.
 
 ## 0.4.2
@@ -37,8 +36,6 @@
 ### Changed
 
 - Replaced HTTPX with HTTPX2, Pydantic's continuation of the HTTPX project, across Ravyn's test client, documentation, and HTTP-backed examples.
-- Updated the test stack to Mongoz 0.14.0, AnyIO 4.15.0, and ty 0.0.78, including Mongoz's registry lifecycle changes.
-- Declared Python 3.14 as the current maximum supported version while preparing the dependency stack for Python 3.15.
 
 ## 0.4.0
 
@@ -681,7 +678,6 @@ cli and allows to have a more interactive experience with the framework.
 
 - Typing for the handlers (@get, @post...) that was causing mypy to give false positives.
 - Documentation examples.
-- Documentation references.
 - `encoders` ENCODER_TYPES was a static snapshot of a ContextVar. Leverage a TransparentCage instead.
 
 ## 3.7.6
@@ -1612,7 +1608,6 @@ corresponding value of the `title` according to the settings of the app that is 
 - `CSRFConfig` `httponly` renamed to `httponly`.
 - `CSRFConfig` `cookie_samesite` renamed to `samesite`.
 - `CSRFConfig` `cookie_domain` renamed to `domain`.
-- `CSRFConfig` `cookie_secure` renamed to `secure`.
 - Removed support for the `BasicMiddleware` as this can be imported from any other ASGI application.
 
 #### Internal
