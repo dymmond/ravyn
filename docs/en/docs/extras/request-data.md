@@ -159,6 +159,27 @@ own.
     {!> ../../../docs_src/extras/request_payload/custom_validation.py !}
     ```
 
+## Single body parameter with a different name
+
+`data` and `payload` are the reserved names of the request body. A single body parameter declared with
+**any other name** is treated as a *named* body and the request must be wrapped by that name.
+
+```python
+{!> ../../../docs_src/extras/request_data/single_named_body.py !}
+```
+
+* `POST /users-data` with `{"username": "john"}` is accepted because the parameter is called `data`.
+* `POST /users` expects the body wrapped by the parameter name, `{"user": {"username": "john"}}`.
+  Sending the flat `{"username": "john"}` returns a `400` explaining the expected shape.
+
+This also shows in the OpenAPI documentation: a named body is documented as an object with one property
+per declared body parameter, which is why a `DataField` schema is generated. Ravyn is not tied to Pydantic,
+any validation library can be used through [encoders](../encoders.md), and the wrapping keeps the same rules
+for all of them.
+
+!!! Tip
+    If you want to send the model directly, without wrapping it, name the parameter `data` or `payload`.
+
 ## Complex request data
 
 Since the release 3.4+, Ravyn allows you to have multiple payloads declared and allows you to customize the way

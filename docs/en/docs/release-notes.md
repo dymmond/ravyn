@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- A body parameter built from the wrong request shape now returns an error that explains that a single body parameter not named `data` or `payload` must be wrapped by its name. The behaviour is documented in the request data page.
 - Preserve async execution for generator-based coroutine test functions wrapped by `override_settings`, including partials and callable instances.
 
 ## 0.4.2
