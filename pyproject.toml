@@ -16,7 +16,7 @@ a focus on developer experience and type safety.
 If you love modern frameworks, you'll feel right at home, but faster, cleaner, and built for the future.
 """
 readme = "README.md"
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.10,<3.16"
 dynamic = ['version']
 authors = [{ name = "Tiago Silva", email = "tiago.silva@dymmond.com" }]
 maintainers = [
@@ -47,6 +47,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
     "Topic :: Internet :: WWW/HTTP",
 ]
@@ -344,10 +345,6 @@ not-iterable = "ignore"
 possibly-missing-attribute = "ignore"
 incompatible-method-override = "ignore"
 not-callable = "ignore"
-missing-union-attribute = "ignore"
-incompatible-attribute-override = "ignore"
-incompatible-mutable-override = "ignore"
-lost-keyword-for-regular-parameter = "ignore"
 
 [[tool.ty.overrides]]
 include = [

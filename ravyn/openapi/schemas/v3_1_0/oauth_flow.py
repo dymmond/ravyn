@@ -1,6 +1,6 @@
 from typing import Optional, Union
 
-from pydantic import AnyUrl, BaseModel, ConfigDict
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field
 
 
 class OAuthFlow(BaseModel):
@@ -29,7 +29,7 @@ class OAuthFlow(BaseModel):
     The OAuth2 standard requires the use of TLS.
     """
 
-    scopes: Optional[dict[str, str]] = None
+    scopes: Optional[dict[str, str]] = Field(default=None, frozen=True)
     """
     **REQUIRED** for `oauth2`. The available scopes for the OAuth2 security scheme.
     A map between the scope name and a short description for it.

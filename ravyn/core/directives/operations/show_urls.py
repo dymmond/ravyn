@@ -72,6 +72,9 @@ def show_urls(env: DirectiveEnv) -> None:
         error("Not an ravyn app.")
         sys.exit(1)
     app = env.ravyn_app
+    if app is None:
+        error("Not an ravyn app.")
+        sys.exit(1)
     table = Table(title=app.app_name)
     table = get_routes_table(app, table)
     echo(table)
@@ -91,10 +94,11 @@ def get_routes_table(app: Optional[Union["Ravyn", "ChildRavyn"]], table: Table) 
         route: Optional[Any] = None,
         prefix: Optional[str] = "",
     ) -> None:
-        if getattr(app, "routes", None) is None:
+        routes = getattr(app, "routes", None)
+        if routes is None:
             return
 
-        for route in app.routes:
+        for route in routes:
             if isinstance(route, Gateway):
                 # Path
                 path = clean_path(prefix + route.path)
@@ -103,14 +107,16 @@ def get_routes_table(app: Optional[Union["Ravyn", "ChildRavyn"]], table: Table) 
                     continue
 
                 # Type
-                if not isinstance(route.handler, BaseController):
-                    if inspect.iscoroutinefunction(route.handler.fn):
+                handler: Any = route.handler
+                fn_type = "sync"
+                if not isinstance(handler, BaseController):
+                    if inspect.iscoroutinefunction(handler.fn):
                         fn_type = "async"
                     else:
                         fn_type = "sync"
 
                 # Http methods
-                names = route.handler.get_lookup_path()
+                names = handler.get_lookup_path()
 
                 # We need to escape the character ':' to avoid the error
                 # of the table not being able to render the string

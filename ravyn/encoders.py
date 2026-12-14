@@ -59,12 +59,12 @@ class Encoder(EncoderProtocol, Generic[T]):
         """
         return False
 
-    def serialize(self, obj: Any) -> Any:
+    def serialize(self, value: Any) -> Any:
         """
         Transform a data structure into a serializable object.
 
         Args:
-            obj (Any): The object to serialize.
+            value (Any): The object to serialize.
 
         Returns:
             Any: The serialized object.
@@ -121,17 +121,17 @@ class MsgSpecEncoder(Encoder):
         """
         return isinstance(value, Struct) or is_class_and_subclass(value, Struct)
 
-    def serialize(self, obj: Any) -> Any:
+    def serialize(self, value: Any) -> Any:
         """
         Serialize a msgspec.Struct object.
 
         Args:
-            obj (Any): The object to serialize.
+            value (Any): The object to serialize.
 
         Returns:
             Any: The serialized object.
         """
-        return msgspec.to_builtins(obj)
+        return msgspec.to_builtins(value)
 
     def encode(self, annotation: Any, value: Any) -> Any:
         """
@@ -164,20 +164,20 @@ class PydanticEncoder(Encoder):
         """
         return isinstance(value, BaseModel) or is_class_and_subclass(value, BaseModel)
 
-    def serialize(self, obj: BaseModel) -> dict[str, Any]:
+    def serialize(self, value: BaseModel) -> dict[str, Any]:
         """
         Serialize a Pydantic BaseModel object.
 
         Args:
-            obj (BaseModel): The object to serialize.
+            value (BaseModel): The object to serialize.
 
         Returns:
             dict[str, Any]: The serialized object as a dictionary.
         """
         try:
-            return obj.model_dump(mode="json")
+            return value.model_dump(mode="json")
         except PydanticSerializationError:
-            return obj.model_dump()
+            return value.model_dump()
 
     def encode(self, annotation: Any, value: Any) -> Any:
         """

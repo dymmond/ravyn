@@ -32,7 +32,7 @@ class SecurityScheme(BaseModel):
     [CommonMark syntax](https://spec.commonmark.org/) MAY be used for rich text representation.
     """
 
-    name: Optional[str] = None
+    name: Optional[str] = Field(default=None, frozen=True)
     """
     **REQUIRED** for `apiKey`. The name of the header, query or cookie parameter to be used.
     """
@@ -44,7 +44,7 @@ class SecurityScheme(BaseModel):
     **REQUIRED** for `apiKey`. The location of the API key.
     """
 
-    scheme: Optional[str] = None
+    scheme: Optional[str] = Field(default=None, frozen=True)
     """
     **REQUIRED** for `http`. The name of the HTTP Authorization scheme to be used in the
     [Authorization header as defined in RFC7235](https://tools.ietf.org/html/rfc7235#section-5.1).
@@ -61,12 +61,12 @@ class SecurityScheme(BaseModel):
     so this information is primarily for documentation purposes.
     """
 
-    flows: Optional[OAuthFlows] = None
+    flows: Optional[OAuthFlows] = Field(default=None, frozen=True)
     """
     **REQUIRED** for `oauth2`. An object containing configuration information for the flow types supported.
     """
 
-    openIdConnectUrl: Optional[Union[AnyUrl, str]] = None
+    openIdConnectUrl: Optional[Union[AnyUrl, str]] = Field(default=None, frozen=True)
     """
     **REQUIRED** for `openIdConnect`. OpenId Connect URL to discover OAuth2 configuration values.
     This MUST be in the form of a URL. The OpenID Connect standard requires the use of TLS.

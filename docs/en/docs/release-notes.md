@@ -9,7 +9,9 @@
 ### Changed
 
 - Add optional `audience` and `issuer` settings to `JWTConfig` for built-in JWT authentication; deployments without an expected audience retain their existing behavior.
-- Bump the test environment's `ty` to 0.0.84.
+- Bump the test environment's `ty` to 1.4.0 and adapt its rule configuration to the renamed/split rules.
+- Bump `CodSpeedHQ/action` to 5.8.1.
+- Add support for Python 3.15 (classifier, `requires-python` and CI matrix).
 
 ### Fixed
 

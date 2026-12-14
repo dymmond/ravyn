@@ -50,7 +50,7 @@ class HTTPBase(SecurityScheme):
         default=SecuritySchemeType.http.value,
         alias="type",
     )
-    scheme: str
+    scheme: str = Field(frozen=True)
 
 
 class HTTPBearer(HTTPBase):

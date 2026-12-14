@@ -8,6 +8,7 @@ from pydantic.fields import FieldInfo
 
 from ravyn.core.datastructures import UploadFile
 from ravyn.encoders import LILYA_ENCODER_TYPES, is_body_encoder
+from ravyn.exceptions import ImproperlyConfigured
 from ravyn.openapi.params import ResponseParam
 from ravyn.params import Body
 from ravyn.utils.constants import DATA, PAYLOAD
@@ -212,14 +213,26 @@ def handle_upload_files(data: Any, body: Body) -> Body:
     return data_field
 
 
+def _get_signature_model(handler: Any) -> Any:
+    """
+    Returns the signature model of the handler, failing explicitly when it was not created.
+    """
+    signature_model = handler.signature_model
+    if signature_model is None:
+        raise ImproperlyConfigured(
+            f"The signature model of '{handler}' was not created. "
+            "Call `create_signature_model()` first."
+        )
+    return signature_model
+
+
 def get_upload_body(handler: Union["HTTPHandler"]) -> Any:
     """
     This function repeats some of the steps but covers all the
     cases for simple use cases.
     """
-    for name, _ in handler.signature_model.model_fields.items():
-        data = handler.signature_model.model_fields[name]
-
+    signature_model = _get_signature_model(handler)
+    for data in signature_model.model_fields.values():
         if not isinstance(data, Body):
             body = Body(alias="body")
             for key, _ in data._attributes_set.items():
@@ -256,7 +269,7 @@ def get_original_data_field(
     This builds a model for the required data field. Validates the type of encoding
     being passed and builds a model if a datastructure is evaluated.
     """
-    model_fields = handler.signature_model.model_fields
+    model_fields = _get_signature_model(handler).model_fields
     if DATA in model_fields or PAYLOAD in model_fields:
         data_or_payload = DATA if DATA in model_fields else PAYLOAD
         data = model_fields[data_or_payload]
@@ -353,7 +366,7 @@ def get_data_field(handler: Union["HTTPHandler", "WebhookHandler", Any]) -> Any:
     # If there are no body fields, we simply return the original
     # default Ravyn body parsing
     is_data_or_payload = not {DATA, PAYLOAD}.isdisjoint(
-        handler.signature_model.model_fields.keys()
+        _get_signature_model(handler).model_fields.keys()
     )
     if not handler.body_encoder_fields and is_data_or_payload:
         return get_original_data_field(handler)

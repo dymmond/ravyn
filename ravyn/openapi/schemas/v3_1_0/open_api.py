@@ -1,6 +1,7 @@
+from collections.abc import Mapping
 from typing import Optional, Union
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .components import Components
 from .external_documentation import ExternalDocumentation
@@ -48,7 +49,7 @@ class OpenAPI(BaseModel):
     The available paths and operations for the API.
     """
 
-    webhooks: Optional[dict[str, Union[PathItem, Reference]]] = None
+    webhooks: Optional[Mapping[str, Union[PathItem, Reference]]] = Field(default=None, frozen=True)
     """
     The incoming webhooks that MAY be received as part of this API and that the API consumer MAY choose to implement.
     Closely related to the `callbacks` feature, this section describes requests initiated other than by an API call,

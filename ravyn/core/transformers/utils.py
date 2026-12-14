@@ -222,6 +222,15 @@ async def get_request_params(
 
     extracted: dict[str, Any] = {}
 
+    def get_all(field_name: str) -> Any:
+        """Returns every value for `field_name`, as `QueryParam.getall` does."""
+        if isinstance(params, QueryParam):
+            return params.getall(field_name, None)
+        value = params.get(field_name)
+        if value is None:
+            return None
+        return list(value) if isinstance(value, (list, tuple)) else [value]
+
     def extract_dict_param(field_alias: str, default: Any) -> dict[str, Any] | Any:
         """
         Extract dictionary-style query parameters from the request.
@@ -245,9 +254,9 @@ async def get_request_params(
         """
         prefix = f"{field_alias}["
         nested = {
-            key[len(prefix) : -1]: value  # type: ignore
+            key[len(prefix) : -1]: value
             for key, value in params.items()
-            if key.startswith(prefix) and key.endswith("]")
+            if isinstance(key, str) and key.startswith(prefix) and key.endswith("]")
         }
         if nested:
             return nested
@@ -282,7 +291,7 @@ async def get_request_params(
         """
 
         if is_class_and_subclass(origin_type, (list, tuple)):
-            return params.getall(field_name, None)
+            return get_all(field_name)
         elif is_class_and_subclass(origin_type, dict):
             return extract_dict_param(field_alias, default)
         else:
@@ -308,7 +317,7 @@ async def get_request_params(
             if any(
                 is_class_and_subclass(get_origin(arg) or arg, (list, tuple)) for arg in union_args
             ):
-                extracted[field_name] = params.getall(field_name, None)
+                extracted[field_name] = get_all(field_name)
             elif any(is_class_and_subclass(get_origin(arg) or arg, dict) for arg in union_args):
                 extracted[field_name] = extract_dict_param(field_alias, default)
             else:

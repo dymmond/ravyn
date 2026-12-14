@@ -77,6 +77,9 @@ def load_directive_class_by_filename(app_name: str, location: str, skip_exit: bo
         error(f"{app_name} not found")
         sys.exit(1)
     module = importlib.util.module_from_spec(spec)
+    if spec.loader is None:
+        error(f"{app_name} not found")
+        sys.exit(1)
     spec.loader.exec_module(module)
 
     # If it exports a class called Directive
@@ -95,9 +98,9 @@ def load_directive_class_by_filename(app_name: str, location: str, skip_exit: bo
 
 
 @functools.lru_cache(maxsize=None)
-def get_directives(location: str) -> typing.Sequence[dict[Any, Any] | str]:
+def get_directives(location: str) -> list[dict[Any, Any]]:
     command_list = find_directives(location)
-    directives = []
+    directives: list[dict[Any, Any]] = []
 
     for name in command_list:
         directives.append({name: "ravyn.core", "location": None})
@@ -107,9 +110,9 @@ def get_directives(location: str) -> typing.Sequence[dict[Any, Any] | str]:
 @functools.lru_cache(maxsize=None)
 def get_application_directives(
     location: str,
-) -> typing.Sequence[dict[Any, Any]]:
+) -> list[dict[Any, Any]]:
     command_list = find_application_directives(location)
-    directives = []
+    directives: list[dict[Any, Any]] = []
 
     for value in command_list:
         directives.append(

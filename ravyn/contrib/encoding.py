@@ -152,7 +152,7 @@ def uri_to_iri(uri: Optional[Union[str, bytes]] = None) -> Union[str, bytes, Non
                 append(b"%")
                 append(item)
         iri = b"".join(parts)
-    return repercent_broken_unicode(iri).decode()  # type: ignore
+    return repercent_broken_unicode(iri).decode()
 
 
 def escape_uri_path(path: str) -> Union[str, bytes]:
@@ -178,7 +178,7 @@ def punycode(domain: bytes) -> str:
     return domain.decode("ascii")
 
 
-def repercent_broken_unicode(path: str) -> str:
+def repercent_broken_unicode(path: bytes) -> bytes:
     """
     As per section 3.2 of RFC 3987, step three of converting a URI into an IRI,
     repercent-encode any octet produced that is not part of a strictly legal
@@ -191,7 +191,7 @@ def repercent_broken_unicode(path: str) -> str:
             # CVE-2019-14235: A recursion shouldn't be used since the exception
             # handling uses massive amounts of memory
             repercent = quote(path[e.start : e.end], safe=b"/#%[]=:;$&()+,!?*@'~")
-            path = path[: e.start] + repercent.encode() + path[e.end :]  # type: ignore
+            path = path[: e.start] + repercent.encode() + path[e.end :]
         else:
             return path
 

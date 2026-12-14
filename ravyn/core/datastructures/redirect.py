@@ -24,7 +24,7 @@ class Redirect(ResponseContainer[RedirectResponse]):
         ),
     ]
     status_code: Annotated[
-        int,
+        Union[int, None],
         Doc(
             """
             The status code of the response.

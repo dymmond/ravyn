@@ -25,6 +25,7 @@ from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
 from typing_extensions import Literal
 
 from ravyn.core.protocols.middleware import MiddlewareProtocol
+from ravyn.core.transformers.model import TransformerModel
 from ravyn.openapi.constants import METHODS_WITH_BODY, REF_PREFIX, REF_TEMPLATE
 from ravyn.openapi.models import (
     Contact,
@@ -96,14 +97,13 @@ def get_flat_params(route: router.HTTPHandler | Any, body_fields: list[str]) -> 
     Returns:
         A list of `FieldInfo` objects representing all OpenAPI parameters.
     """
-    path_params: list[FieldInfo] = [
-        param.field_info for param in route.transformer.get_path_params()
-    ]
+    transformer = cast("TransformerModel", route.transformer)
+    path_params: list[FieldInfo] = [param.field_info for param in transformer.get_path_params()]
     cookie_params: list[FieldInfo] = [
-        param.field_info for param in route.transformer.get_cookie_params()
+        param.field_info for param in transformer.get_cookie_params()
     ]
     header_params: list[FieldInfo] = [
-        param.field_info for param in route.transformer.get_header_params()
+        param.field_info for param in transformer.get_header_params()
     ]
 
     handler_dependencies: set[str] = set(route.get_dependencies().keys())
@@ -112,7 +112,7 @@ def get_flat_params(route: router.HTTPHandler | Any, body_fields: list[str]) -> 
     # Filter query parameters
     handler_query_params = [
         param
-        for param in route.transformer.get_query_params()
+        for param in transformer.get_query_params()
         if param.field_alias not in body_encoder_fields
         and not param.is_security
         and param.field_alias not in handler_dependencies
@@ -140,7 +140,7 @@ def get_flat_params(route: router.HTTPHandler | Any, body_fields: list[str]) -> 
                 query_params.append(param.field_info)
             elif (
                 param.field_info.annotation.__class__.__name__ in TRANSFORMER_TYPES_KEYS
-                or param.field_info.annotation.__name__ in TRANSFORMER_TYPES_KEYS
+                or getattr(param.field_info.annotation, "__name__", None) in TRANSFORMER_TYPES_KEYS
             ):
                 if not is_base_requires(param.field_info.default):
                     query_params.append(param.field_info)
@@ -253,28 +253,29 @@ def get_openapi_operation(
     Returns:
         The OpenAPI Operation Object dictionary structure.
     """
+    handler = cast("router.HTTPHandler", route.handler)
     operation: Operation = Operation()
-    operation.tags = route.handler.get_handler_tags()
+    operation.tags = handler.get_handler_tags()
 
     # Handle the routing summary
-    if route.handler.summary:
-        operation.summary = route.handler.summary
+    if handler.summary:
+        operation.summary = handler.summary
     else:
-        name: str = route.handler.name or route.name
+        name: str = handler.name or route.name
         operation.summary = name.replace("_", " ").replace("-", " ").title()
 
     # Handle the handler description
-    if route.handler.description:
-        operation.description = route.handler.description
+    if handler.description:
+        operation.description = handler.description
     else:
-        operation.description = inspect.cleandoc(route.handler.fn.__doc__ or "")
+        operation.description = inspect.cleandoc(handler.fn.__doc__ or "")
 
-    operation_id: str | None = getattr(route, "operation_id", None) or route.handler.operation_id
+    operation_id: str | None = getattr(route, "operation_id", None) or handler.operation_id
 
     # Check and warn on duplicate operation IDs
     if operation_id in operation_ids:
         message: str = (
-            f"Duplicate Operation ID {operation_id} for function " + f"{route.handler.fn.__name__}"
+            f"Duplicate Operation ID {operation_id} for function " + f"{handler.fn.__name__}"
         )
         file_name: str | None = getattr(route.handler, "__globals__", {}).get("__file__")
         if file_name:
@@ -287,8 +288,8 @@ def get_openapi_operation(
     # Handle deprecation status
     if route.deprecated:
         operation.deprecated = route.deprecated
-    elif route.handler.deprecated:
-        operation.deprecated = route.handler.deprecated
+    elif handler.deprecated:
+        operation.deprecated = handler.deprecated
 
     operation_schema: dict[str, Any] = operation.model_dump(exclude_none=True, by_alias=True)
     return operation_schema
@@ -375,7 +376,7 @@ def get_openapi_operation_request_body(
     extra: dict[str, Any] = cast("dict[str, Any]", data_field.json_schema_extra)
 
     # Determine the media type from the field's extra schema
-    request_media_type: str = extra.get("media_type").value
+    request_media_type: str = extra["media_type"].value
     required: bool = field_info.is_required()
 
     request_data_oai: dict[str, Any] = {}
@@ -413,9 +414,9 @@ def get_openapi_path(
     security_schemes: dict[str, Any] = {}
     definitions: dict[str, Any] = {}
 
-    assert route.handler.methods is not None, "Methods must be a list"
     route_response_media_type: str | None = None
     handler: router.HTTPHandler = cast("router.HTTPHandler", route.handler)
+    assert handler.methods is not None, "Methods must be a list"
 
     # Determine the primary response media type
     if not handler.response_class:
@@ -432,7 +433,7 @@ def get_openapi_path(
         return None
 
     # For each method (GET, POST, etc.)
-    for method in route.handler.methods:
+    for method in handler.methods:
         operation: dict[str, Any] = get_openapi_operation(route=route, operation_ids=operation_ids)  # type: ignore[arg-type]
 
         # Apply deprecation status
