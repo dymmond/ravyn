@@ -7,6 +7,7 @@ from typing import (
     Sequence,
     Set,
     cast,
+    get_args,
     get_origin,
 )
 
@@ -19,7 +20,7 @@ from lilya.routing import BasePath
 from lilya.status import HTTP_422_UNPROCESSABLE_ENTITY
 from lilya.transformers import TRANSFORMER_TYPES
 from orjson import loads
-from pydantic import AnyUrl
+from pydantic import AnyUrl, BaseModel, TypeAdapter
 from pydantic.fields import FieldInfo
 from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
 from typing_extensions import Literal
@@ -554,20 +555,17 @@ def get_openapi_path(
                 openapi_response["description"] = description
 
         # Convert return annotation to response schema if not explicitly provided
-        if handler.handler_signature.return_annotation:
-            response_schema = convert_annotation_to_pydantic_model(
-                handler.handler_signature.return_annotation
-            )
-
-            if (
-                hasattr(response_schema, "model_json_schema")
-                and status_code not in handler.responses
-                and int(status_code) not in handler.responses
-            ):
-                # Update the primary response schema
-                operation["responses"][status_code]["content"][route_response_media_type][
-                    "schema"
-                ] = response_schema.model_json_schema()
+        return_annotation = handler.handler_signature.return_annotation
+        if return_annotation and return_annotation not in (None, type(None)):
+            if status_code not in handler.responses and int(status_code) not in handler.responses:
+                return_schema = get_return_annotation_schema(
+                    convert_annotation_to_pydantic_model(return_annotation), definitions
+                )
+                if return_schema is not None:
+                    # Update the primary response schema
+                    operation["responses"][status_code]["content"][route_response_media_type][
+                        "schema"
+                    ] = return_schema
 
         # Add 422 Unprocessable Entity response if request body or parameters exist
         http422: str = str(HTTP_422_UNPROCESSABLE_ENTITY)
@@ -592,6 +590,45 @@ def get_openapi_path(
         path[method.lower()] = operation
 
     return path, security_schemes, definitions
+
+
+def _contains_model(annotation: Any) -> bool:
+    """Checks whether a (generic) annotation refers to a Pydantic model."""
+    if is_class_and_subclass(annotation, BaseModel):
+        return True
+    return any(_contains_model(argument) for argument in get_args(annotation))
+
+
+def get_return_annotation_schema(
+    annotation: Any, definitions: dict[str, Any]
+) -> dict[str, Any] | None:
+    """
+    Generates the JSON schema of a handler return annotation.
+
+    Pydantic models and generic containers (`list[Model]`, `dict[str, list[Model]]`, ...)
+    go through the same Pydantic path. Nested definitions are moved to `definitions`,
+    which end up in `components/schemas`, and references point there.
+
+    Args:
+        annotation: The (already converted) return annotation.
+        definitions: Component definitions collected for the route, updated in place.
+
+    Returns:
+        The JSON schema or `None` when the annotation cannot be described by Pydantic.
+    """
+    try:
+        if hasattr(annotation, "model_json_schema"):
+            schema: dict[str, Any] = annotation.model_json_schema(ref_template=REF_TEMPLATE)
+        elif _contains_model(annotation):
+            schema = TypeAdapter(annotation).json_schema(ref_template=REF_TEMPLATE)
+        else:
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+
+    for name, definition in schema.pop("$defs", {}).items():
+        definitions.setdefault(name, definition)
+    return schema
 
 
 def should_include_in_schema(route: router.Include) -> bool:
