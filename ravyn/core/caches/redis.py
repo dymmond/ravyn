@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import anyio
 import anyio.from_thread
@@ -10,10 +10,13 @@ from lilya._internal._encoders import json_encode
 
 from ravyn.core.protocols.cache import CacheBackend
 
-try:
+if TYPE_CHECKING:
     import redis.asyncio as redis
-except ImportError:
-    redis = None
+else:
+    try:
+        import redis.asyncio as redis
+    except ImportError:
+        redis = None
 
 
 class RedisCache(CacheBackend):

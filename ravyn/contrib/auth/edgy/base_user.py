@@ -27,7 +27,7 @@ class AbstractUser(edgy.Model):
     # be passed to password_changed() after the model is saved.
     _password = None
 
-    class Meta:
+    class Meta(edgy.Model.Meta):
         abstract = True
 
     @property

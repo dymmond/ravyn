@@ -7,7 +7,7 @@ from lilya.responses import RESPONSE_TRANSFORM_KWARGS
 
 class ORJSONTransformMixin:
     @classmethod
-    def transform(cls, value: Any) -> Any:
+    def transform(cls, content: Any) -> Any:
         """
         The transformation of the data being returned (simplify operation).
 
@@ -27,4 +27,4 @@ class ORJSONTransformMixin:
         transform_kwargs.setdefault("post_transform_fn", orjson.loads)
 
         with cls.with_transform_kwargs(transform_kwargs):
-            return super().transform(value)
+            return super().transform(content)

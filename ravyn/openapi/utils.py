@@ -101,7 +101,7 @@ def get_schema_from_model_field(
     # If the schema is not a reference, ensure it has a proper title
     if "$ref" not in json_schema:
         # Use field title or generate one from the alias
-        json_schema["title"] = field.title or field.alias.title().replace("_", " ")
+        json_schema["title"] = field.title or (field.alias or "").title().replace("_", " ")
 
     return json_schema
 

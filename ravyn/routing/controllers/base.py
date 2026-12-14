@@ -6,6 +6,7 @@ from lilya.routing import compile_path
 from lilya.types import Receive, Scope, Send
 from typing_extensions import Annotated, Doc
 
+from ravyn.exceptions import ImproperlyConfigured
 from ravyn.permissions.utils import is_ravyn_permission, wrap_permission
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -452,8 +453,7 @@ class BaseController:
                 route_handler.exception_handlers = self.get_exception_handlers(route_handler)  # type: ignore
 
             if self.tags:  # pragma: no cover
-                for tag in reversed(self.tags):
-                    route_handler.tags.insert(0, tag)
+                route_handler.tags = [*self.tags, *(route_handler.tags or [])]
 
             route_handlers.append(route_handler)
 
@@ -477,8 +477,7 @@ class BaseController:
         if self.middleware is None:
             return
 
-        for middleware in reversed(self.middleware):
-            handler.middleware.insert(0, middleware)
+        handler.middleware = [*self.middleware, *(handler.middleware or [])]
 
     def get_exception_handlers(
         self, handler: Union["HTTPHandler", "WebSocketHandler", "WebhookHandler"]
@@ -542,6 +541,11 @@ class BaseController:
                 "before_request": before_request,
                 "after_request": after_request,
             }
+
+            if self.parent is None:
+                raise ImproperlyConfigured(
+                    f"{self.__class__.__name__} must have a parent gateway to build its routes."
+                )
 
             route_name_list = [
                 self.parent.name,

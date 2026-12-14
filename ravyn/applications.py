@@ -118,7 +118,6 @@ class Application(BaseLilya):
     """
 
     register_as_global_instance: ClassVar[bool] = False
-    router: "Router"
 
     __slots__ = (
         "allow_origins",
@@ -168,6 +167,15 @@ class Application(BaseLilya):
         "logging_config",
     )
     settings_module: Optional[RavynSettings]
+
+    @property
+    def router(self) -> Router:
+        """The Ravyn `Router` that handles the routes of the application."""
+        return cast(Router, self._router)
+
+    @router.setter
+    def router(self, value: Any) -> None:
+        self._router = value
 
     def __init__(
         self,
@@ -1838,14 +1846,15 @@ class Application(BaseLilya):
                     f"The webhooks should be an instances of 'WebhookGateway', got '{route.__class__.__name__}' instead."
                 )
 
-            if not is_class_and_subclass(route.handler, base.BaseController) and not isinstance(
-                route.handler, base.BaseController
+            webhook_handler: Any = route.handler
+            if not is_class_and_subclass(webhook_handler, base.BaseController) and not isinstance(
+                webhook_handler, base.BaseController
             ):
-                if not route.handler.parent:
-                    route.handler.parent = route
+                if not webhook_handler.parent:
+                    webhook_handler.parent = route
                     built_webhooks.append(route)
             else:
-                if not route.handler.parent:  # pragma: no cover
+                if not webhook_handler.parent:  # pragma: no cover
                     route(parent=self)  # type: ignore
 
                 handler: base.BaseController = cast("base.BaseController", route.handler)
@@ -2660,8 +2669,9 @@ class Application(BaseLilya):
 
         if isinstance(route, (gateways.Gateway, gateways.WebSocketGateway)):
             exception_handlers.update(route.exception_handlers)
-            if route.handler.exception_handlers:
-                exception_handlers.update(route.handler.exception_handlers)
+            handler_exception_handlers = getattr(route.handler, "exception_handlers", None)
+            if handler_exception_handlers:
+                exception_handlers.update(handler_exception_handlers)
 
         return exception_handlers
 

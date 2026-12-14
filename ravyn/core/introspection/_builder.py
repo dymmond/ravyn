@@ -169,7 +169,7 @@ class GraphBuilder(LilyaGraphBuilder):
         permission_classes = set()
 
         if handler_permissions:
-            async_callables = list(handler_permissions.values())
+            async_callables = list(dict(handler_permissions).values())
 
             for call in async_callables:
                 permission_classes.add(call.fn.args[0])

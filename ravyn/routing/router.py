@@ -1066,16 +1066,18 @@ class BaseRouter(Dispatcher, LilyaRouter):
                 self.create_signature_models(_route)
 
         if isinstance(route, (Gateway, WebhookGateway)):
-            if not route.handler.parent:  # pragma: no cover
-                route.handler.parent = route
+            route_handler = cast("HTTPHandler", route.handler)
+            if not route_handler.parent:  # pragma: no cover
+                route_handler.parent = route
 
-            if not is_class_and_subclass(route.handler, BaseController) and not isinstance(
-                route.handler, BaseController
+            if not is_class_and_subclass(route_handler, BaseController) and not isinstance(
+                route_handler, BaseController
             ):
-                route.handler.create_signature_model()
+                route_handler.create_signature_model()
 
         if isinstance(route, WebSocketGateway):
-            route.handler.create_signature_model(is_websocket=True)
+            ws_handler = cast("WebSocketHandler", route.handler)
+            ws_handler.create_signature_model(is_websocket=True)
 
     def validate_root_route_parent(
         self,
@@ -1094,13 +1096,14 @@ class BaseRouter(Dispatcher, LilyaRouter):
                 value.parent = cast("Union[Router, Include, Gateway, WebSocketGateway]", self)
 
         if isinstance(value, (Gateway, WebSocketGateway, WebhookGateway)):
-            if not is_class_and_subclass(value.handler, BaseController) and not isinstance(
-                value.handler, BaseController
+            value_handler: Any = value.handler
+            if not is_class_and_subclass(value_handler, BaseController) and not isinstance(
+                value_handler, BaseController
             ):
-                if not value.handler.parent:
-                    value.handler.parent = value
+                if not value_handler.parent:
+                    value_handler.parent = value
             else:
-                if not value.handler.parent:  # pragma: no cover
+                if not value_handler.parent:  # pragma: no cover
                     value(parent=self)  # type: ignore
 
                 handler: BaseController = cast("BaseController", value.handler)
@@ -2370,10 +2373,11 @@ class Router(RoutingMethodsMixin, BaseRouter):  # type: ignore[misc]
         ```
         """
         routes = []
-        if not value.handler.parent:  # pragma: no cover
-            value.handler(parent=self)
+        controller = cast("BaseController", value.handler)
+        if not controller.parent:  # pragma: no cover
+            controller(parent=self)
 
-        route_handlers: list[Union[HTTPHandler, WebSocketHandler]] = value.handler.get_routes(
+        route_handlers: list[Union[HTTPHandler, WebSocketHandler]] = controller.get_routes(
             path=value.path,
             middleware=value.middleware,
             interceptors=value.interceptors,
@@ -3156,11 +3160,11 @@ class HTTPHandler(Dispatcher, OpenAPIFieldInfoMixin, LilyaPath):
             )
         else:
             if self.parent and self.parent.permissions:
-                parent = self.parent
+                parent_permissions = cast("dict[Any, Any]", self.parent.permissions)
                 if not self.permissions:
-                    self.permissions.update(parent.permissions)
+                    self.permissions.update(parent_permissions)
                 else:
-                    all_perms = list(parent.permissions.values())
+                    all_perms = list(parent_permissions.values())
                     for perm in self.permissions.values():
                         all_perms.append(perm)
                     self.permissions = dict(enumerate(all_perms))
@@ -3669,8 +3673,8 @@ class WebSocketHandler(Dispatcher, LilyaWebSocketPath):
             )
         else:
             if self.parent and self.parent.permissions:
-                parent = self.parent
-                parent_perms = parent.permissions.copy()
+                parent_permissions = cast("dict[Any, Any]", self.parent.permissions)
+                parent_perms = parent_permissions.copy()
             else:
                 parent_perms = {}
 
