@@ -90,8 +90,6 @@ def test_openapi_schema(test_client_factory):
                                 "in": "path",
                                 "required": True,
                                 "deprecated": False,
-                                "allowEmptyValue": False,
-                                "allowReserved": False,
                                 "schema": {"type": "integer", "title": "Item Id"},
                             }
                         ],
